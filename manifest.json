@@ -1,0 +1,43 @@
+{
+  "name": "Uni Hybrid Starter",
+  "appid": "",
+  "description": "A minimal UniApp Vue 3 WebView shell with a request/response JS bridge.",
+  "versionName": "1.0.0",
+  "versionCode": 100,
+  "transformPx": false,
+  "vueVersion": "3",
+  "app-plus": {
+    "usingComponents": true,
+    "nvueStyleCompiler": "uni-app",
+    "compilerVersion": 3,
+    "splashscreen": {
+      "alwaysShowBeforeRender": true,
+      "waiting": true,
+      "autoclose": true,
+      "delay": 0
+    },
+    "modules": {},
+    "distribute": {
+      "android": {
+        "minSdkVersion": 21,
+        "targetSdkVersion": 35
+      },
+      "ios": {},
+      "sdkConfigs": {}
+    }
+  },
+  "h5": {
+    "title": "Uni Hybrid Starter",
+    "router": {
+      "mode": "hash",
+      "base": "./"
+    }
+  },
+  "app-harmony": {
+    "distribute": {
+      "bundleName": "com.example.unihybridstarter",
+      "deviceTypes": ["phone", "tablet"],
+      "modules": {}
+    }
+  }
+}

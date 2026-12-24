@@ -1,0 +1,8 @@
+{
+  "name": "uni-hybrid-starter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A minimal UniApp Vue 3 WebView shell with a request/response JS bridge.",
+  "license": "MIT"
+}

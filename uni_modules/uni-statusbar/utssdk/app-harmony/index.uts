@@ -1,0 +1,83 @@
+import window from '@ohos.window'
+
+// 鸿蒙运行时切换系统状态栏显隐，配合 H5 侧 CSS 旋转实现横屏全屏：
+// - show=false：进入全屏，隐藏状态栏（保留底部导航栏）
+// - show=true：退出全屏，恢复状态栏和导航栏
+// setWindowSystemBarEnable 的参数为需要显示的系统栏，未列出的系统栏即隐藏
+// 注意：不切换 setWindowLayoutFullScreen——模拟器上开启后再恢复会导致整个窗口的
+// 输入坐标偏移一个状态栏高度（已知模拟器问题，真机正常），隐藏状态栏本身即可铺满内容
+
+// 缓存主窗口：生命周期回调优先（部分版本回调不触发，见 DCloud 问答 210007），
+// 未触发时 setStatusBar 内依次兜底 getCurrentWindow / getLastWindow
+let mainWindow: window.Window | null = null
+
+UTSHarmony.onAppAbilityWindowStageCreate((stage: window.WindowStage) => {
+  console.log('uni-statusbar: onAppAbilityWindowStageCreate')
+  mainWindow = stage.getMainWindowSync()
+})
+
+async function applyStatusBar(win: window.Window, source: string, show: boolean): Promise<void> {
+  console.log('uni-statusbar: setStatusBar ->', show ? 'show' : 'hide', '| window来源:', source)
+  try {
+    await win.setWindowSystemBarEnable(show ? ['status', 'navigation'] : ['navigation'])
+    console.log('uni-statusbar: setWindowSystemBarEnable 成功')
+  }
+  catch (err) {
+    console.error('uni-statusbar: setWindowSystemBarEnable 失败:', JSON.stringify(err))
+    // 新版本鸿蒙兜底：精细控制状态栏显隐（setSpecificSystemBarEnabled）
+    try {
+      await win.setSpecificSystemBarEnabled('status', show)
+      console.log('uni-statusbar: setSpecificSystemBarEnabled 成功')
+    }
+    catch (err2) {
+      console.error('uni-statusbar: setSpecificSystemBarEnabled 失败:', JSON.stringify(err2))
+    }
+  }
+}
+
+export async function setStatusBar(show: boolean): Promise<void> {
+  try {
+    if (mainWindow != null) {
+      await applyStatusBar(mainWindow, 'stage缓存', show)
+      return
+    }
+    const win = UTSHarmony.getCurrentWindow()
+    if (win != null) {
+      await applyStatusBar(win, 'getCurrentWindow', show)
+      return
+    }
+    // 最后兜底：异步获取当前窗口
+    const last = await window.getLastWindow(getContext())
+    await applyStatusBar(last, 'getLastWindow', show)
+  }
+  catch (err) {
+    console.error('uni-statusbar: setStatusBar failed', JSON.stringify(err))
+  }
+}
+
+// 状态栏字体颜色：light=true 亮色字体（白色），false 深色字体（黑色）；只改字体，不动背景
+export async function setStatusBarStyle(light: boolean): Promise<void> {
+  try {
+    const props: window.SystemBarProperties = {
+      statusBarContentColor: light ? '#FFFFFF' : '#000000',
+    }
+    if (mainWindow != null) {
+      await mainWindow.setWindowSystemBarProperties(props)
+      console.log('uni-statusbar: setStatusBarStyle 成功:', light ? 'light' : 'dark', '| window来源: stage缓存')
+      return
+    }
+    const win = UTSHarmony.getCurrentWindow()
+    if (win != null) {
+      await win.setWindowSystemBarProperties(props)
+      console.log('uni-statusbar: setStatusBarStyle 成功:', light ? 'light' : 'dark', '| window来源: getCurrentWindow')
+      return
+    }
+    // 最后兜底：异步获取当前窗口
+    const last = await window.getLastWindow(getContext())
+    await last.setWindowSystemBarProperties(props)
+    console.log('uni-statusbar: setStatusBarStyle 成功:', light ? 'light' : 'dark', '| window来源: getLastWindow')
+  }
+  catch (err) {
+    console.error('uni-statusbar: setStatusBarStyle 失败:', JSON.stringify(err))
+  }
+}

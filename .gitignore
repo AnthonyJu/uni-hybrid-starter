@@ -1,0 +1,9 @@
+unpackage/
+.hbuilderx/
+keystore/
+_tmp/
+node_modules/
+.DS_Store
+.env
+.env.*
+!.env.example

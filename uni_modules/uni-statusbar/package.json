@@ -1,0 +1,7 @@
+{
+  "id": "uni-statusbar",
+  "displayName": "uni-statusbar 状态栏切换",
+  "version": "0.0.1",
+  "description": "鸿蒙运行时切换系统状态栏显隐、文字/图标颜色，配合 H5 CSS 实现横屏全屏。",
+  "uni_modules": {}
+}
